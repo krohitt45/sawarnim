@@ -1,0 +1,6 @@
+{
+  "name": "Swarnim Inotecs",
+  "description": "Don't just learn technology. Build it. Hands-on technology, coding, robotics, electronics, IoT, and AI education for students in Classes 6–12 and partner schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

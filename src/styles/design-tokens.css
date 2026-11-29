@@ -1,0 +1,47 @@
+:root {
+  /* Swarnim Inotecs Brand Palette */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-navy: #0b1f4b;
+  --color-navy-elevated: #122b63;
+  --color-secondary-blue: #3b82f6;
+  --color-light-blue: #60a5fa;
+
+  /* Surfaces & Neutrals */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f3f7ff;
+  --color-surface: #ffffff;
+  --color-dark-section: #0b1f4b;
+
+  /* Typography */
+  --color-text-primary: #111827;
+  --color-text-secondary: #64748b;
+  --color-text-on-dark: #f8fafc;
+  --color-text-on-dark-muted: #cbd5e1;
+
+  /* Borders & Semantic */
+  --color-border: #e5e7eb;
+  --color-border-strong: #cbd5e1;
+  --color-success: #16a34a;
+
+  /* Font Families */
+  --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Elevation */
+  --shadow-subtle: 0 1px 2px rgba(11, 31, 75, 0.04);
+  --shadow-card: 0 8px 24px -12px rgba(11, 31, 75, 0.12);
+  --shadow-dropdown: 0 18px 40px -16px rgba(11, 31, 75, 0.18), 0 0 0 1px rgba(11, 31, 75, 0.06);
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Layout */
+  --navbar-height: 4.5rem;
+  --container-max: 78rem;
+}
