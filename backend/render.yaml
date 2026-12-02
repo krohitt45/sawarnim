@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: swarnim-inotecs-api
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_COOKIE_NAME
+        value: swarnim_admin_token
+      - key: CORS_ORIGINS
+        value: https://swarniminotecs.com,https://www.swarniminotecs.com,https://sawarnim.vercel.app
+      - key: EMAIL_PROVIDER
+        value: resend
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: Swarnim Inotecs
+      - key: EMAIL_FROM_ADDRESS
+        value: admissions@swarniminotecs.com
+      - key: ADMIN_NOTIFICATION_EMAIL
+        value: admin@swarniminotecs.com
+      - key: EMAIL_ENABLED
+        value: "true"

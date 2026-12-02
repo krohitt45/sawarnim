@@ -1,0 +1,290 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  CONVERTED
+  CLOSED
+}
+
+enum DemoStatus {
+  NEW
+  CONTACTED
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum SchoolStatus {
+  NEW
+  CONTACTED
+  FOLLOW_UP
+  DISCUSSION
+  CONVERTED
+  CLOSED
+}
+
+enum MessageStatus {
+  NEW
+  READ
+  RESPONDED
+  CLOSED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  STAFF
+}
+
+enum InquiryType {
+  STUDENT
+  DEMO
+  SCHOOL
+  CONTACT
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum EmailStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+  RETRYING
+  CANCELLED
+}
+
+model AdminUser {
+  id           String            @id @default(uuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  role         AdminRole         @default(ADMIN)
+  isActive     Boolean           @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  sessions     AdminSession[]
+  notes        InquiryNote[]
+  followUps    InquiryFollowUp[]
+  auditLogs    AdminAuditLog[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id        String    @id @default(uuid())
+  adminId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model StudentInquiry {
+  id                String        @id @default(uuid())
+  parentName        String
+  studentName       String
+  email             String
+  phone             String
+  studentClass      String
+  schoolName        String?
+  city              String?
+  interestedProgram String
+  learningMode      String?
+  message           String?
+  consent           Boolean       @default(true)
+  status            InquiryStatus @default(NEW)
+  isDeleted         Boolean       @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([isDeleted])
+  @@index([createdAt])
+  @@map("student_inquiries")
+}
+
+model DemoRequest {
+  id                String     @id @default(uuid())
+  parentName        String
+  studentName       String
+  email             String
+  phone             String
+  studentClass      String
+  city              String?
+  interestedProgram String
+  preferredMode     String?
+  preferredDay      String?
+  preferredTime     String?
+  message           String?
+  consent           Boolean    @default(true)
+  status            DemoStatus @default(NEW)
+  requestedAt       DateTime   @default(now())
+  confirmedAt       DateTime?
+  isDeleted         Boolean    @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([isDeleted])
+  @@index([createdAt])
+  @@map("demo_requests")
+}
+
+model SchoolInquiry {
+  id                String       @id @default(uuid())
+  contactPerson     String
+  schoolName        String
+  designation       String?
+  email             String
+  phone             String
+  city              String?
+  state             String?
+  interestedIn      String[]
+  classes           String?
+  estimatedStudents String?
+  message           String?
+  consent           Boolean      @default(true)
+  status            SchoolStatus @default(NEW)
+  isDeleted         Boolean      @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([email])
+  @@index([schoolName])
+  @@index([status])
+  @@index([isDeleted])
+  @@index([createdAt])
+  @@map("school_inquiries")
+}
+
+model ContactMessage {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  consent   Boolean       @default(true)
+  status    MessageStatus @default(NEW)
+  isDeleted Boolean       @default(false)
+  deletedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([isDeleted])
+  @@index([createdAt])
+  @@map("contact_messages")
+}
+
+model InquiryNote {
+  id          String      @id @default(uuid())
+  inquiryType InquiryType
+  inquiryId   String
+  adminId     String
+  note        String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  admin       AdminUser   @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryType, inquiryId])
+  @@index([adminId])
+  @@map("inquiry_notes")
+}
+
+model InquiryFollowUp {
+  id              String         @id @default(uuid())
+  inquiryType     InquiryType
+  inquiryId       String
+  assignedAdminId String?
+  followUpDate    String // Format: YYYY-MM-DD
+  followUpTime    String? // Format: HH:MM
+  notes           String?
+  status          FollowUpStatus @default(PENDING)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  assignedAdmin   AdminUser?     @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+
+  @@index([inquiryType, inquiryId])
+  @@index([followUpDate, status])
+  @@index([assignedAdminId])
+  @@map("inquiry_follow_ups")
+}
+
+model AdminAuditLog {
+  id         String     @id @default(uuid())
+  adminId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime   @default(now())
+
+  admin      AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+
+model EmailLog {
+  id                String      @id @default(uuid())
+  recipientEmail    String
+  recipientName     String?
+  subject           String
+  emailType         String
+  relatedEntityType String?
+  relatedEntityId   String?
+  provider          String      @default("resend")
+  providerMessageId String?
+  status            EmailStatus @default(QUEUED)
+  htmlContent       String?
+  textContent       String?
+  attemptCount      Int         @default(0)
+  maxAttempts       Int         @default(3)
+  lastAttemptAt     DateTime?
+  sentAt            DateTime?
+  failedAt          DateTime?
+  errorMessage      String?
+  metadata          Json?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([recipientEmail])
+  @@index([emailType])
+  @@index([status])
+  @@index([relatedEntityType, relatedEntityId])
+  @@index([createdAt])
+  @@map("email_logs")
+}

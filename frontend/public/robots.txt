@@ -1,0 +1,30 @@
+# Swarnim Inotecs - Production Robots Configuration
+# https://swarniminotecs.com
+
+User-agent: *
+Allow: /
+Allow: /programs
+Allow: /programs/*
+Allow: /projects
+Allow: /projects/*
+Allow: /learning-journey
+Allow: /schools
+Allow: /schools/*
+Allow: /workshops
+Allow: /online-learning
+Allow: /offline-learning
+Allow: /students
+Allow: /parents
+Allow: /about
+Allow: /contact
+Allow: /enroll
+Allow: /book-demo
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+
+# Disallow Private Admin Portal and CRM
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /api/*
+
+Sitemap: https://swarniminotecs.com/sitemap.xml

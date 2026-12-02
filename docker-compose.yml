@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: swarnim-inotecs-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET:-swarnim-inotecs-production-secret-change-me}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://swarniminotecs.com,https://www.swarniminotecs.com,https://sawarnim.vercel.app}
+      - EMAIL_PROVIDER=${EMAIL_PROVIDER:-mock}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME:-Swarnim Inotecs}
+      - EMAIL_FROM_ADDRESS=${EMAIL_FROM_ADDRESS:-admissions@swarniminotecs.com}
+      - ADMIN_NOTIFICATION_EMAIL=${ADMIN_NOTIFICATION_EMAIL:-admin@swarniminotecs.com}
+      - EMAIL_ENABLED=${EMAIL_ENABLED:-true}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

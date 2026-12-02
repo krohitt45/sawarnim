@@ -1,0 +1,73 @@
+:root {
+  /* Swarnim Inotecs Brand Palette */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-active: #1e40af;
+  --color-deep-blue: #1d4ed8;
+  --color-violet: #7c3aed;
+  --color-cyan: #06b6d4;
+  --color-emerald: #10b981;
+  --color-orange: #f97316;
+  --color-amber: #f59e0b;
+  --color-pink: #ec4899;
+
+  --color-navy: #0f172a;
+  --color-navy-elevated: #1e293b;
+  --color-secondary-blue: #3b82f6;
+  --color-light-blue: #60a5fa;
+
+  /* Surfaces & Neutrals */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f5f9ff;
+  --color-bg-light-blue: #f5f9ff;
+  --color-bg-light-violet: #f8f5ff;
+  --color-bg-light-cyan: #f0fdff;
+  --color-bg-light-green: #f0fdf4;
+  --color-bg-light-orange: #fff7ed;
+  --color-bg-light-pink: #fff5f9;
+  --color-surface: #ffffff;
+  --color-dark-section: #0f172a;
+
+  /* Typography */
+  --color-text-primary: #1e293b;
+  --color-text-secondary: #64748b;
+  --color-text-on-dark: #f8fafc;
+  --color-text-on-dark-muted: #cbd5e1;
+
+  /* Borders & Semantic */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-success: #10b981;
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --gradient-blue-cyan: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+  --gradient-violet-pink: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+  --gradient-green-cyan: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  --gradient-orange-pink: linear-gradient(135deg, #f97316 0%, #ec4899 100%);
+
+  /* Motion */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Font Families */
+  --font-display: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Elevation */
+  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 10px 28px -14px rgba(15, 23, 42, 0.12);
+  --shadow-card-hover: 0 18px 38px -16px rgba(37, 99, 235, 0.22);
+  --shadow-dropdown: 0 20px 44px -16px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(37, 99, 235, 0.08);
+  --shadow-glow-primary: 0 10px 28px -8px rgba(37, 99, 235, 0.45), 0 4px 14px -6px rgba(124, 58, 237, 0.35);
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Layout */
+  --navbar-height: 4.5rem;
+  --container-max: 78rem;
+}
