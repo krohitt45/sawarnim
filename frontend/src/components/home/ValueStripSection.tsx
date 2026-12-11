@@ -28,8 +28,9 @@ function ValueIcon({ icon }: { icon: ValueStripItem['icon'] }) {
 export function ValueStripSection() {
   return (
     <section
+      id="value-strip"
       aria-label="Core educational values"
-      className="border-y border-[#E2E8F0] bg-gradient-to-r from-[#F0FDFF] via-[#F5F9FF] to-[#F8F5FF] py-10 sm:py-12"
+      className="scroll-mt-20 border-y border-[#E2E8F0] bg-gradient-to-r from-[#F0FDFF] via-[#F5F9FF] to-[#F8F5FF] py-10 sm:py-12"
     >
       <Container>
         <StaggerContainer className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">

@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_ECOSYSTEM_NODES, type HeroEcosystemNode } from '../../data/homepage';
 import { getProgramIcon } from '../../lib/icons';
 import { getHeroNodeAccent } from '../../lib/themeAccents';
+import {
+  PREMIUM_EASE,
+  getHeroNodeEntryOffset,
+  getHeroNodeFloatVector,
+} from '../../lib/motionVariants';
 import { cn } from '../../lib/cn';
 import logoImg from '../../assets/images/logo.png';
 
@@ -20,13 +25,45 @@ const AMBIENT_PARTICLES = [
 export function HeroEcosystem() {
   const [activeNode, setActiveNode] = useState<HeroEcosystemNode | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
+  const orbParallaxX = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
+  const orbParallaxY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
+  const nodesParallaxX = useTransform(smoothX, [-0.5, 0.5], [5, -5]);
+  const nodesParallaxY = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
+
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    mouseX.set((event.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((event.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const handleMouseLeaveStage = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+    setActiveNode(null);
+  };
 
   const displayedNode = activeNode ?? HERO_ECOSYSTEM_NODES[2]; // Robotics default spotlight
+  const displayedAccent = getHeroNodeAccent(displayedNode.id);
 
   return (
     <div className="relative w-full">
-      {/* Desktop & Tablet Interactive Constellation Stage */}
-      <div className="relative hidden sm:flex flex-col justify-between overflow-hidden rounded-3xl border border-[#7C3AED]/20 bg-gradient-to-br from-[#EFF6FF] via-white/95 to-[#F3E8FF]/70 p-5 shadow-[0_28px_64px_-24px_rgba(37,99,235,0.28),0_12px_32px_-18px_rgba(124,58,237,0.22)] sm:h-[490px] lg:h-[510px]">
+      {/* Desktop & Tablet Interactive Constellation Stage — Enters from RIGHT (140px) */}
+      <motion.div
+        ref={stageRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeaveStage}
+        initial={prefersReducedMotion ? false : { opacity: 0.2, x: 140, scale: 0.94 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ duration: 0.78, delay: 0.08, ease: PREMIUM_EASE }}
+        className="relative hidden sm:flex flex-col justify-between overflow-hidden rounded-3xl border border-[#7C3AED]/20 bg-gradient-to-br from-[#EFF6FF] via-white/95 to-[#F3E8FF]/70 p-5 shadow-[0_28px_64px_-24px_rgba(37,99,235,0.28),0_12px_32px_-18px_rgba(124,58,237,0.22)] sm:h-[490px] lg:h-[510px]"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#7C3AED]/15 blur-2xl"
@@ -59,32 +96,56 @@ export function HeroEcosystem() {
             </radialGradient>
           </defs>
 
-          <rect width="100" height="100" fill="url(#hero-eco-grid)" />
+          <motion.rect
+            width="100"
+            height="100"
+            fill="url(#hero-eco-grid)"
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.35, ease: PREMIUM_EASE }}
+          />
           <rect width="100" height="100" fill="url(#hero-orb-aura)" />
 
-          {/* Subtle Orbital Rings */}
-          <circle
+          {/* Subtle Orbital Rings — Scale up from centre + slow rotation */}
+          <motion.circle
             cx="50"
             cy="46"
             r="21"
             fill="none"
             stroke="#2563EB"
-            strokeOpacity="0.14"
-            strokeWidth="0.25"
-            strokeDasharray="1.2 1.6"
+            strokeOpacity="0.18"
+            strokeWidth="0.28"
+            strokeDasharray="1.4 1.6"
+            initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
+            animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: 360 }}
+            transition={{
+              scale: { duration: 0.7, delay: 0.42, ease: PREMIUM_EASE },
+              opacity: { duration: 0.5, delay: 0.42 },
+              rotate: { duration: 36, repeat: Infinity, ease: 'linear' },
+            }}
+            style={{ transformOrigin: '50px 46px' }}
           />
-          <circle
+          <motion.circle
             cx="50"
             cy="46"
             r="35"
             fill="none"
-            stroke="#0B1F4B"
-            strokeOpacity="0.08"
-            strokeWidth="0.22"
+            stroke="#7C3AED"
+            strokeOpacity="0.12"
+            strokeWidth="0.24"
+            strokeDasharray="2 2.4"
+            initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
+            animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: -360 }}
+            transition={{
+              scale: { duration: 0.75, delay: 0.48, ease: PREMIUM_EASE },
+              opacity: { duration: 0.5, delay: 0.48 },
+              rotate: { duration: 48, repeat: Infinity, ease: 'linear' },
+            }}
+            style={{ transformOrigin: '50px 46px' }}
           />
 
           {/* Circuit Lines from Central Orb (50, 46) to Each Node */}
-          {HERO_ECOSYSTEM_NODES.map((node) => {
+          {HERO_ECOSYSTEM_NODES.map((node, idx) => {
             const isHighlighted = activeNode?.id === node.id;
             const nodeAccent = getHeroNodeAccent(node.id);
             const midX = (50 + node.desktopPos.x) / 2;
@@ -92,25 +153,46 @@ export function HeroEcosystem() {
 
             return (
               <g key={node.id}>
-                <path
+                <motion.path
                   d={pathD}
                   fill="none"
                   stroke={isHighlighted ? nodeAccent.hex : '#93C5FD'}
-                  strokeOpacity={isHighlighted ? 0.72 : 0.38}
-                  strokeWidth={isHighlighted ? '0.52' : '0.28'}
+                  strokeOpacity={isHighlighted ? 0.78 : 0.36}
+                  strokeWidth={isHighlighted ? '0.56' : '0.28'}
                   strokeLinejoin="round"
+                  initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 1.05 + idx * 0.06,
+                    ease: PREMIUM_EASE,
+                  }}
                 />
                 {!prefersReducedMotion && (
-                  <path
-                    d={pathD}
-                    fill="none"
-                    stroke={nodeAccent.hex}
-                    strokeOpacity={isHighlighted ? 0.95 : 0.45}
-                    strokeWidth={isHighlighted ? '0.58' : '0.34'}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="swarnim-circuit-line"
-                  />
+                  <>
+                    <path
+                      d={pathD}
+                      fill="none"
+                      stroke={nodeAccent.hex}
+                      strokeOpacity={isHighlighted ? 0.95 : 0.45}
+                      strokeWidth={isHighlighted ? '0.6' : '0.34'}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="swarnim-circuit-line"
+                    />
+                    <circle
+                      r={isHighlighted ? '0.95' : '0.65'}
+                      fill={nodeAccent.hex}
+                      opacity={isHighlighted ? 0.95 : 0.7}
+                    >
+                      <animateMotion
+                        dur={`${isHighlighted ? 1.8 : 3.2 + (idx % 3) * 0.5}s`}
+                        begin={`${0.4 + idx * 0.22}s`}
+                        repeatCount="indefinite"
+                        path={pathD}
+                      />
+                    </circle>
+                  </>
                 )}
               </g>
             );
@@ -145,16 +227,28 @@ export function HeroEcosystem() {
 
         {/* Interactive Stage Field */}
         <div className="relative flex-1 w-full">
-          {/* Central Glowing Technology Orb */}
-          <div className="pointer-events-none absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2">
+          {/* Central Glowing Technology Orb with Cursor Parallax */}
+          <motion.div
+            style={prefersReducedMotion ? undefined : { x: orbParallaxX, y: orbParallaxY }}
+            className="pointer-events-none absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2"
+          >
             <motion.div
-              animate={prefersReducedMotion ? undefined : { y: [-4, 4, -4] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+              initial={prefersReducedMotion ? false : { scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{
+                scale: { duration: 0.68, delay: 0.5, ease: PREMIUM_EASE },
+                opacity: { duration: 0.5, delay: 0.5 },
+              }}
               className="relative flex h-32 w-32 items-center justify-center"
             >
               <span
                 aria-hidden="true"
-                className="swarnim-orb-glow absolute inset-0 rounded-full bg-gradient-to-tr from-[#2563EB]/35 via-[#7C3AED]/35 to-[#06B6D4]/30 blur-xl"
+                className="swarnim-orb-glow absolute inset-0 rounded-full blur-xl transition-colors duration-300"
+                style={{
+                  background: activeNode
+                    ? `radial-gradient(circle, ${displayedAccent.hex}66, transparent 70%)`
+                    : 'linear-gradient(to top right, rgba(37,99,235,0.35), rgba(124,58,237,0.35), rgba(6,182,212,0.30))',
+                }}
               />
               <span
                 aria-hidden="true"
@@ -193,13 +287,19 @@ export function HeroEcosystem() {
                 </span>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* 7 Interactive Floating Technology Nodes */}
-          {HERO_ECOSYSTEM_NODES.map((node) => {
+          {/* 7 Interactive Floating Technology Nodes with Sequential Entrance + Parallax */}
+          <motion.div
+            style={prefersReducedMotion ? undefined : { x: nodesParallaxX, y: nodesParallaxY }}
+            className="absolute inset-0"
+          >
+          {HERO_ECOSYSTEM_NODES.map((node, idx) => {
             const Icon = getProgramIcon(node.icon);
             const isHighlighted = activeNode?.id === node.id;
             const nodeAccent = getHeroNodeAccent(node.id);
+            const entryOffset = getHeroNodeEntryOffset(node.id);
+            const floatVec = getHeroNodeFloatVector(node.id);
 
             return (
               <motion.div
@@ -208,19 +308,32 @@ export function HeroEcosystem() {
                   left: `${node.desktopPos.x}%`,
                   top: `${node.desktopPos.y}%`,
                 }}
-                animate={
+                initial={
                   prefersReducedMotion
-                    ? undefined
-                    : { y: [-4, 4, -4] }
+                    ? false
+                    : { opacity: 0, x: entryOffset.x, y: entryOffset.y, scale: 0.88 }
                 }
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 transition={{
-                  duration: 5.2 + node.floatDelay,
-                  delay: node.floatDelay,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
+                  duration: 0.62,
+                  delay: 0.78 + idx * 0.08,
+                  ease: PREMIUM_EASE,
                 }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
               >
+                <motion.div
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { x: floatVec.x, y: floatVec.y }
+                  }
+                  transition={{
+                    duration: floatVec.duration,
+                    delay: 1.5 + node.floatDelay,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                >
                 <Link
                   to={node.path}
                   onMouseEnter={() => setActiveNode(node)}
@@ -258,39 +371,60 @@ export function HeroEcosystem() {
                     </span>
                   </span>
                 </Link>
+                </motion.div>
               </motion.div>
             );
           })}
+          </motion.div>
         </div>
 
-        {/* Interactive Node Detail Strip */}
-        <div className="relative z-10 mt-2 flex items-center justify-between gap-4 rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r from-white/95 via-[#F5F9FF]/95 to-[#F8F5FF]/95 px-4 py-3 shadow-xs backdrop-blur-sm">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-[#2563EB]">
-              <span className="bg-gradient-to-r from-[#2563EB] to-[#7C3AED] bg-clip-text text-transparent">
-                {displayedNode.label}
-              </span>
-              <span aria-hidden="true" className="mx-1.5 text-[#CBD5E1]">
-                ·
-              </span>
-              <span className="font-medium text-[#64748B]">Swarnim Inotecs Track</span>
-            </p>
-            <p className="truncate text-xs text-[#334155] sm:text-[0.8125rem]">
-              {displayedNode.summary}
-            </p>
-          </div>
+        {/* Interactive Node Detail Strip — Enters from bottom */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 1.4, ease: PREMIUM_EASE }}
+          className="relative z-10 mt-2 flex items-center justify-between gap-4 rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r from-white/95 via-[#F5F9FF]/95 to-[#F8F5FF]/95 px-4 py-3 shadow-xs backdrop-blur-sm"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={displayedNode.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="min-w-0"
+            >
+              <p className="text-xs font-bold text-[#2563EB]">
+                <span className={displayedAccent.textAccent}>
+                  {displayedNode.label}
+                </span>
+                <span aria-hidden="true" className="mx-1.5 text-[#CBD5E1]">
+                  ·
+                </span>
+                <span className="font-medium text-[#64748B]">Swarnim Inotecs Track</span>
+              </p>
+              <p className="truncate text-xs text-[#334155] sm:text-[0.8125rem]">
+                {displayedNode.summary}
+              </p>
+            </motion.div>
+          </AnimatePresence>
           <Link
             to={displayedNode.path}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB]/10 px-2.5 py-1.5 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-[#2563EB] hover:text-white whitespace-nowrap shrink-0"
+            className="group/exp inline-flex items-center gap-1 rounded-lg bg-[#2563EB]/10 px-2.5 py-1.5 text-xs font-semibold text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white whitespace-nowrap shrink-0"
           >
             <span>Explore</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/exp:translate-x-0.5" aria-hidden="true" />
           </Link>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Mobile Clean Ecosystem Grid (< 640px) — Zero Overlap, Full Tap Targets */}
-      <div className="rounded-2xl border border-[#DCE8FF] bg-gradient-to-br from-[#F8FAFF] via-white to-[#EEF4FF] p-5 sm:hidden">
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0.2, x: 40, scale: 0.96 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ duration: 0.6, delay: 0.15, ease: PREMIUM_EASE }}
+        className="rounded-2xl border border-[#DCE8FF] bg-gradient-to-br from-[#F8FAFF] via-white to-[#EEF4FF] p-5 sm:hidden"
+      >
         <div className="flex items-center gap-3.5 border-b border-[#DCE8FF] pb-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1 border border-[#DCE8FF] shadow-sm overflow-hidden">
             <img src={logoImg} alt="Swarnim Inotecs" className="h-full w-full object-contain" />
@@ -330,7 +464,7 @@ export function HeroEcosystem() {
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

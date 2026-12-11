@@ -21,7 +21,7 @@ export function ProgramsPreviewSection() {
         className="pointer-events-none absolute -left-24 bottom-12 h-72 w-72 rounded-full bg-[#06B6D4]/10 blur-3xl"
       />
       <Container className="relative">
-        <Reveal>
+        <Reveal direction="left">
           <SectionHeading
             eyebrow="Technology Programs"
             title="Explore the World of Technology."
@@ -48,7 +48,7 @@ export function ProgramsPreviewSection() {
                   <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${style.topBarGradient}`} aria-hidden="true" />
                   <div className="space-y-4 pt-0.5">
                     <span
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${style.iconBg} ${style.iconText} transition-all duration-250 ${style.iconHoverBg}`}
+                      className={`flex h-11 w-11 items-center justify-center rounded-xl ${style.iconBg} ${style.iconText} transition-all duration-250 group-hover:rotate-3 ${style.iconHoverBg}`}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>

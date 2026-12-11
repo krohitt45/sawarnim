@@ -7,7 +7,7 @@ export function AboutCTA() {
   return (
     <section className="bg-white py-20 sm:py-24 lg:py-28">
       <Container>
-        <Reveal>
+        <Reveal direction="up" distance={32} scaleFrom={0.95}>
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2563EB] via-[#4F46E5] to-[#7C3AED] px-8 py-14 text-white sm:px-14 sm:py-20 lg:px-20 lg:py-24 shadow-[0_24px_60px_-20px_rgba(37,99,235,0.45)]">
             {/* Glowing Abstract Gradient Spheres */}
             <div

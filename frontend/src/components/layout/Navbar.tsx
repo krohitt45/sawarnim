@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Menu } from 'lucide-react';
 import { PRIMARY_NAV_ITEMS } from '../../data/navigation';
 import { WEBSITE_CONFIG } from '../../data/website';
@@ -14,6 +15,7 @@ import { MobileMenu } from './MobileMenu';
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isScrolled = useScrollPosition(12);
+  const prefersReducedMotion = useReducedMotion();
 
   const handleCloseMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
@@ -31,35 +33,55 @@ export function Navbar() {
       >
         <Container size="wide" className="flex h-[72px] items-center justify-between gap-4 xl:gap-8">
           {/* Zone 1: Modular Brand Wordmark */}
-          <Logo />
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Logo />
+          </motion.div>
 
           {/* Zone 2: Desktop Single-Line Primary Navigation */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-5 xl:gap-7"
           >
-            {PRIMARY_NAV_ITEMS.map((item) =>
-              item.children && item.children.length > 0 ? (
-                <NavDropdown
-                  key={item.id}
-                  item={item}
-                  linkParentDirectly={
-                    item.id === 'programs' || item.id === 'schools' || item.id === 'students'
-                  }
-                />
-              ) : (
-                <NavItem
-                  key={item.id}
-                  label={item.label}
-                  path={item.path}
-                  exact={item.exact}
-                />
-              ),
-            )}
+            {PRIMARY_NAV_ITEMS.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.38,
+                  delay: 0.05 + idx * 0.045,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                {item.children && item.children.length > 0 ? (
+                  <NavDropdown
+                    item={item}
+                    linkParentDirectly={
+                      item.id === 'programs' || item.id === 'schools' || item.id === 'students'
+                    }
+                  />
+                ) : (
+                  <NavItem
+                    label={item.label}
+                    path={item.path}
+                    exact={item.exact}
+                  />
+                )}
+              </motion.div>
+            ))}
           </nav>
 
           {/* Zone 3: Single Primary Action & Mobile Hamburger */}
-          <div className="flex items-center gap-3 shrink-0">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="flex items-center gap-3 shrink-0"
+          >
             <div className="hidden lg:block">
               <Button to={WEBSITE_CONFIG.ctaPath} size="sm">
                 {WEBSITE_CONFIG.ctaLabel}
@@ -75,7 +97,7 @@ export function Navbar() {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-          </div>
+          </motion.div>
         </Container>
       </header>
 

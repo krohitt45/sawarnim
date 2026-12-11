@@ -7,7 +7,7 @@ export function DemoCtaSection() {
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <Container>
-        <Reveal>
+        <Reveal direction="up" distance={32} scaleFrom={0.95}>
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2563EB] via-[#4F46E5] to-[#7C3AED] px-6 py-12 sm:px-10 sm:py-14 lg:px-14 lg:py-16 text-white shadow-[0_24px_60px_-20px_rgba(37,99,235,0.45)]">
             <div
               aria-hidden="true"

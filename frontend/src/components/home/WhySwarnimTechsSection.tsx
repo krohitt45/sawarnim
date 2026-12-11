@@ -17,7 +17,7 @@ export function WhySwarnimInotecsSection() {
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <Container>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-5 space-y-4">
+          <Reveal direction="left" className="lg:col-span-5 space-y-4">
             <SectionHeading
               eyebrow="Why Swarnim Inotecs"
               title="Built like an engineering studio, not a traditional coaching class."

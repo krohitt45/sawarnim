@@ -16,7 +16,7 @@ export function LearningJourneySection() {
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">
       <Container>
-        <Reveal>
+        <Reveal direction="left">
           <SectionHeading
             eyebrow="Class 6–12 Roadmap"
             title="From Curious Student to Future Innovator."

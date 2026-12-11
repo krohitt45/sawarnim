@@ -12,7 +12,7 @@ export function LearningModesSection() {
   return (
     <section className="border-y border-[#E2E8F0] bg-[#F8F5FF] py-16 sm:py-20 lg:py-24">
       <Container>
-        <Reveal>
+        <Reveal direction="left">
           <SectionHeading
             eyebrow="Flexible Learning Formats"
             title="Choose Online Cohorts or Hands-On Offline Labs."

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { PREMIUM_EASE } from '../../lib/motionVariants';
 
 interface RevealProps {
   children: ReactNode;
@@ -7,15 +8,17 @@ interface RevealProps {
   distance?: number;
   duration?: number;
   direction?: 'up' | 'left' | 'right' | 'none';
+  scaleFrom?: number;
   className?: string;
 }
 
 export function Reveal({
   children,
   delay = 0,
-  distance = 22,
-  duration = 0.62,
+  distance = 36,
+  duration = 0.65,
   direction = 'up',
+  scaleFrom,
   className,
 }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -35,10 +38,19 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={{ opacity: 0, ...initialOffset }}
-      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      initial={{
+        opacity: 0,
+        ...initialOffset,
+        ...(scaleFrom !== undefined ? { scale: scaleFrom } : {}),
+      }}
+      whileInView={{
+        opacity: 1,
+        x: 0,
+        y: 0,
+        ...(scaleFrom !== undefined ? { scale: 1 } : {}),
+      }}
       viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration, delay, ease: PREMIUM_EASE }}
       className={className}
     >
       {children}
