@@ -1,7 +1,12 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { HERO_ECOSYSTEM_NODES, type HeroEcosystemNode } from '../../data/homepage';
 import { getProgramIcon } from '../../lib/icons';
 import { getHeroNodeAccent } from '../../lib/themeAccents';
@@ -11,16 +16,17 @@ import {
   getHeroNodeFloatVector,
 } from '../../lib/motionVariants';
 import { cn } from '../../lib/cn';
-import logoImg from '../../assets/images/logo.png';
+import roboticHandImg from '../../assets/images/hero_robotic_hand.jpg';
 
-const AMBIENT_PARTICLES = [
-  { id: 'p1', left: '24%', top: '31%', size: 5, delay: 0, duration: 5.2 },
-  { id: 'p2', left: '72%', top: '28%', size: 4, delay: 0.9, duration: 6.1 },
-  { id: 'p3', left: '66%', top: '64%', size: 5, delay: 1.4, duration: 5.6 },
-  { id: 'p4', left: '34%', top: '65%', size: 4, delay: 0.5, duration: 6.4 },
-  { id: 'p5', left: '54%', top: '26%', size: 3.5, delay: 1.8, duration: 4.9 },
-  { id: 'p6', left: '43%', top: '76%', size: 4, delay: 1.1, duration: 5.8 },
-];
+const PANEL_POSITIONS: Record<string, { left: string; top: string; anchor: { x: number; y: number } }> = {
+  coding: { left: '15%', top: '12%', anchor: { x: 18, y: 16 } },
+  networking: { left: '52%', top: '8%', anchor: { x: 52, y: 12 } },
+  ai: { left: '84%', top: '14%', anchor: { x: 80, y: 18 } },
+  'web-development': { left: '13%', top: '44%', anchor: { x: 16, y: 44 } },
+  robotics: { left: '85%', top: '45%', anchor: { x: 82, y: 45 } },
+  electronics: { left: '17%', top: '74%', anchor: { x: 20, y: 72 } },
+  iot: { left: '82%', top: '74%', anchor: { x: 78, y: 72 } },
+};
 
 export function HeroEcosystem() {
   const [activeNode, setActiveNode] = useState<HeroEcosystemNode | null>(null);
@@ -29,12 +35,13 @@ export function HeroEcosystem() {
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
-  const orbParallaxX = useTransform(smoothX, [-0.5, 0.5], [-8, 8]);
-  const orbParallaxY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
-  const nodesParallaxX = useTransform(smoothX, [-0.5, 0.5], [5, -5]);
-  const nodesParallaxY = useTransform(smoothY, [-0.5, 0.5], [5, -5]);
+  const smoothX = useSpring(mouseX, { stiffness: 110, damping: 22 });
+  const smoothY = useSpring(mouseY, { stiffness: 110, damping: 22 });
+
+  const coreParallaxX = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
+  const coreParallaxY = useTransform(smoothY, [-0.5, 0.5], [-7, 7]);
+  const panelParallaxX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
+  const panelParallaxY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !stageRef.current) return;
@@ -49,277 +56,238 @@ export function HeroEcosystem() {
     setActiveNode(null);
   };
 
-  const displayedNode = activeNode ?? HERO_ECOSYSTEM_NODES[2]; // Robotics default spotlight
-  const displayedAccent = getHeroNodeAccent(displayedNode.id);
-
   return (
     <div className="relative w-full">
-      {/* Desktop & Tablet Interactive Constellation Stage — Enters from RIGHT (140px) */}
-      <motion.div
+      {/* Desktop & Tablet: 1. Hand enters (HeroSection) -> 2. Universe Core pops from top -> 3. Lines & 7 STEM Cards pop in */}
+      <div
         ref={stageRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeaveStage}
-        initial={prefersReducedMotion ? false : { opacity: 0.2, x: 140, scale: 0.94 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ duration: 1.05, delay: 0.15, ease: PREMIUM_EASE }}
-        className="relative hidden sm:flex flex-col justify-between overflow-hidden rounded-3xl border border-[#7C3AED]/20 bg-gradient-to-br from-[#EFF6FF] via-white/95 to-[#F3E8FF]/70 p-5 shadow-[0_28px_64px_-24px_rgba(37,99,235,0.28),0_12px_32px_-18px_rgba(124,58,237,0.22)] sm:h-[490px] lg:h-[510px]"
+        className="relative hidden sm:flex flex-col justify-between sm:h-[460px] lg:h-[500px]"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#7C3AED]/15 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -left-12 bottom-12 h-48 w-48 rounded-full bg-[#06B6D4]/15 blur-2xl"
-        />
-        {/* Architectural SVG Grid, Concentric Rings & Animated Circuit Lines */}
+        {/* Stage 2 (0.95s–1.65s): Luminous Universe / Atom Orbital Core Popping From Top Above Robotic Palm */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: coreParallaxX, y: coreParallaxY }}
+          className="pointer-events-none absolute left-[52%] top-[39%] -translate-x-1/2 -translate-y-1/2 z-10"
+        >
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, y: -55, scale: 0.2 }
+            }
+            animate={{ opacity: 1, y: 0, scale: [0.2, 1.1, 1] }}
+            transition={{
+              duration: 0.85,
+              delay: 0.95,
+              ease: PREMIUM_EASE,
+            }}
+            className="relative flex h-56 w-56 items-center justify-center"
+          >
+            {/* Outer Cosmic Ambient Aura */}
+            <div
+              aria-hidden="true"
+              className="swarnim-orb-glow absolute inset-2 rounded-full bg-gradient-to-tr from-[#06B6D4]/40 via-[#3B82F6]/35 to-[#EC4899]/35 blur-2xl"
+            />
+
+            {/* Tilted 3D Orbital Atom Rings (Universe Icon) */}
+            <svg viewBox="0 0 200 200" className="relative h-full w-full overflow-visible" aria-hidden="true">
+              <defs>
+                <radialGradient id="universe-core-grad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#FFFFFF" />
+                  <stop offset="35%" stopColor="#67E8F9" />
+                  <stop offset="70%" stopColor="#3B82F6" stopOpacity="0.8" />
+                  <stop offset="100%" stopColor="#7C3AED" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="orbit-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#67E8F9" />
+                  <stop offset="50%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#7C3AED" />
+                </linearGradient>
+                <linearGradient id="orbit-violet-grad" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#EC4899" />
+                  <stop offset="50%" stopColor="#A855F7" />
+                  <stop offset="100%" stopColor="#22D3EE" />
+                </linearGradient>
+              </defs>
+
+              {/* Orbit Ring 1 (Tilted +32deg) */}
+              <g transform="rotate(32 100 100)">
+                <motion.ellipse
+                  cx="100"
+                  cy="100"
+                  rx="86"
+                  ry="32"
+                  fill="none"
+                  stroke="url(#orbit-cyan-grad)"
+                  strokeWidth="2.4"
+                  strokeOpacity="0.9"
+                  animate={prefersReducedMotion ? undefined : { strokeDashoffset: [0, -60] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+                  strokeDasharray="18 6 90 6"
+                />
+                {!prefersReducedMotion && (
+                  <circle r="4" fill="#67E8F9">
+                    <animateMotion
+                      dur="4.5s"
+                      repeatCount="indefinite"
+                      path="M 14 100 A 86 32 0 1 0 186 100 A 86 32 0 1 0 14 100"
+                    />
+                  </circle>
+                )}
+              </g>
+
+              {/* Orbit Ring 2 (Tilted -32deg) */}
+              <g transform="rotate(-32 100 100)">
+                <motion.ellipse
+                  cx="100"
+                  cy="100"
+                  rx="86"
+                  ry="32"
+                  fill="none"
+                  stroke="url(#orbit-violet-grad)"
+                  strokeWidth="2.4"
+                  strokeOpacity="0.88"
+                  animate={prefersReducedMotion ? undefined : { strokeDashoffset: [0, 60] }}
+                  transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+                  strokeDasharray="24 8 85 8"
+                />
+                {!prefersReducedMotion && (
+                  <circle r="3.8" fill="#F472B6">
+                    <animateMotion
+                      dur="5.2s"
+                      repeatCount="indefinite"
+                      path="M 186 100 A 86 32 0 1 1 14 100 A 86 32 0 1 1 186 100"
+                    />
+                  </circle>
+                )}
+              </g>
+
+              {/* Subtle Vertical Ring */}
+              <g transform="rotate(88 100 100)">
+                <ellipse
+                  cx="100"
+                  cy="100"
+                  rx="68"
+                  ry="24"
+                  fill="none"
+                  stroke="#93C5FD"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.4"
+                  strokeDasharray="4 6"
+                />
+              </g>
+
+              {/* Radiant Center Sphere */}
+              <circle cx="100" cy="100" r="36" fill="url(#universe-core-grad)" />
+              <motion.circle
+                cx="100"
+                cy="100"
+                r="14"
+                fill="#E0F2FE"
+                animate={prefersReducedMotion ? undefined : { r: [13, 16, 13], opacity: [0.85, 1, 0.85] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </svg>
+          </motion.div>
+        </motion.div>
+
+        {/* Stage 3a (1.45s–2.0s): Connection Lines Radiating From Universe Core */}
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full"
+          className="pointer-events-none absolute inset-0 h-full w-full z-10"
         >
-          <defs>
-            <pattern id="hero-eco-grid" width="8" height="8" patternUnits="userSpaceOnUse">
-              <path
-                d="M 8 0 L 0 0 0 8"
-                fill="none"
-                stroke="#2563EB"
-                strokeOpacity="0.06"
-                strokeWidth="0.22"
-              />
-            </pattern>
-            <radialGradient id="hero-orb-aura" cx="50%" cy="46%" r="36%">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.22" />
-              <stop offset="60%" stopColor="#60A5FA" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <motion.rect
-            width="100"
-            height="100"
-            fill="url(#hero-eco-grid)"
-            initial={prefersReducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.55, ease: PREMIUM_EASE }}
-          />
-          <rect width="100" height="100" fill="url(#hero-orb-aura)" />
-
-          {/* Subtle Orbital Rings — Scale up from centre + slow rotation */}
-          <motion.circle
-            cx="50"
-            cy="46"
-            r="21"
-            fill="none"
-            stroke="#2563EB"
-            strokeOpacity="0.18"
-            strokeWidth="0.28"
-            strokeDasharray="1.4 1.6"
-            initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
-            animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: 360 }}
-            transition={{
-              scale: { duration: 1.0, delay: 0.65, ease: PREMIUM_EASE },
-              opacity: { duration: 0.7, delay: 0.65 },
-              rotate: { duration: 36, repeat: Infinity, ease: 'linear' },
-            }}
-            style={{ transformOrigin: '50px 46px' }}
-          />
-          <motion.circle
-            cx="50"
-            cy="46"
-            r="35"
-            fill="none"
-            stroke="#7C3AED"
-            strokeOpacity="0.12"
-            strokeWidth="0.24"
-            strokeDasharray="2 2.4"
-            initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
-            animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: -360 }}
-            transition={{
-              scale: { duration: 1.05, delay: 0.75, ease: PREMIUM_EASE },
-              opacity: { duration: 0.7, delay: 0.75 },
-              rotate: { duration: 48, repeat: Infinity, ease: 'linear' },
-            }}
-            style={{ transformOrigin: '50px 46px' }}
-          />
-
-          {/* Circuit Lines from Central Orb (50, 46) to Each Node */}
           {HERO_ECOSYSTEM_NODES.map((node, idx) => {
+            const pos = PANEL_POSITIONS[node.id] ?? {
+              left: `${node.desktopPos.x}%`,
+              top: `${node.desktopPos.y}%`,
+              anchor: node.desktopPos,
+            };
             const isHighlighted = activeNode?.id === node.id;
             const nodeAccent = getHeroNodeAccent(node.id);
-            const midX = (50 + node.desktopPos.x) / 2;
-            const pathD = `M 50 46 L ${midX} 46 L ${node.desktopPos.x} ${node.desktopPos.y}`;
+            const midX = (52 + pos.anchor.x) / 2;
+            const pathD = `M 52 39 L ${midX} 39 L ${pos.anchor.x} ${pos.anchor.y}`;
 
             return (
               <g key={node.id}>
                 <motion.path
                   d={pathD}
                   fill="none"
-                  stroke={isHighlighted ? nodeAccent.hex : '#93C5FD'}
-                  strokeOpacity={isHighlighted ? 0.78 : 0.36}
-                  strokeWidth={isHighlighted ? '0.56' : '0.28'}
+                  stroke={isHighlighted ? nodeAccent.hex : '#67E8F9'}
+                  strokeOpacity={isHighlighted ? 0.92 : 0.34}
+                  strokeWidth={isHighlighted ? '0.55' : '0.26'}
                   strokeLinejoin="round"
                   initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{
-                    duration: 0.95,
-                    delay: 1.55 + idx * 0.1,
+                    duration: 0.75,
+                    delay: 1.45 + idx * 0.08,
                     ease: PREMIUM_EASE,
                   }}
                 />
                 {!prefersReducedMotion && (
-                  <>
-                    <path
-                      d={pathD}
-                      fill="none"
-                      stroke={nodeAccent.hex}
-                      strokeOpacity={isHighlighted ? 0.95 : 0.45}
-                      strokeWidth={isHighlighted ? '0.6' : '0.34'}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="swarnim-circuit-line"
+                  <circle
+                    r={isHighlighted ? '0.95' : '0.6'}
+                    fill={isHighlighted ? nodeAccent.hex : '#67E8F9'}
+                    opacity={isHighlighted ? 0.95 : 0.75}
+                  >
+                    <animateMotion
+                      dur={`${isHighlighted ? 1.6 : 3.2 + (idx % 3) * 0.5}s`}
+                      begin={`${1.75 + idx * 0.2}s`}
+                      repeatCount="indefinite"
+                      path={pathD}
                     />
-                    <circle
-                      r={isHighlighted ? '0.95' : '0.65'}
-                      fill={nodeAccent.hex}
-                      opacity={isHighlighted ? 0.95 : 0.7}
-                    >
-                      <animateMotion
-                        dur={`${isHighlighted ? 1.8 : 3.2 + (idx % 3) * 0.5}s`}
-                        begin={`${0.4 + idx * 0.22}s`}
-                        repeatCount="indefinite"
-                        path={pathD}
-                      />
-                    </circle>
-                  </>
+                  </circle>
                 )}
               </g>
             );
           })}
         </svg>
 
-        {/* Subtle Ambient Floating Particles */}
-        {!prefersReducedMotion &&
-          AMBIENT_PARTICLES.map((particle) => (
-            <motion.span
-              key={particle.id}
-              aria-hidden="true"
-              style={{
-                left: particle.left,
-                top: particle.top,
-                width: particle.size,
-                height: particle.size,
-              }}
-              animate={{
-                y: [-5, 5, -5],
-                opacity: [0.25, 0.7, 0.25],
-              }}
-              transition={{
-                duration: particle.duration,
-                delay: particle.delay,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="pointer-events-none absolute rounded-full bg-[#3B82F6]"
-            />
-          ))}
-
-        {/* Interactive Stage Field */}
-        <div className="relative flex-1 w-full">
-          {/* Central Glowing Technology Orb with Cursor Parallax */}
-          <motion.div
-            style={prefersReducedMotion ? undefined : { x: orbParallaxX, y: orbParallaxY }}
-            className="pointer-events-none absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2"
-          >
-            <motion.div
-              initial={prefersReducedMotion ? false : { scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{
-                scale: { duration: 0.95, delay: 0.75, ease: PREMIUM_EASE },
-                opacity: { duration: 0.7, delay: 0.75 },
-              }}
-              className="relative flex h-32 w-32 items-center justify-center"
-            >
-              <span
-                aria-hidden="true"
-                className="swarnim-orb-glow absolute inset-0 rounded-full blur-xl transition-colors duration-300"
-                style={{
-                  background: activeNode
-                    ? `radial-gradient(circle, ${displayedAccent.hex}66, transparent 70%)`
-                    : 'linear-gradient(to top right, rgba(37,99,235,0.35), rgba(124,58,237,0.35), rgba(6,182,212,0.30))',
-                }}
-              />
-              <span
-                aria-hidden="true"
-                className="absolute inset-1 rounded-full bg-gradient-to-tr from-[#2563EB] via-[#7C3AED] to-[#06B6D4] opacity-80 animate-[spin_10s_linear_infinite]"
-              />
-              <span
-                aria-hidden="true"
-                className="absolute inset-2 rounded-full bg-white/95 shadow-[0_14px_34px_-12px_rgba(37,99,235,0.45)]"
-              />
-              <div className="relative flex h-21 w-21 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#2563EB] via-[#6D28D9] to-[#EC4899] text-white shadow-[0_12px_30px_-8px_rgba(124,58,237,0.55)]">
-                <svg
-                  width="30"
-                  height="30"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.75"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12 3V12M12 12L20 7.5M12 12L4 7.5"
-                    stroke="#93C5FD"
-                    strokeWidth="1.75"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="12" cy="12" r="2.3" fill="#FFFFFF" />
-                </svg>
-                <span className="mt-1 font-mono text-[9px] font-medium tracking-wider text-blue-100">
-                  STEM CORE
-                </span>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* 7 Interactive Floating Technology Nodes with Sequential Entrance + Parallax */}
-          <motion.div
-            style={prefersReducedMotion ? undefined : { x: nodesParallaxX, y: nodesParallaxY }}
-            className="absolute inset-0"
-          >
+        {/* Stage 3b (1.65s–2.55s): 7 STEM Cards (Coding, Networking, AI, Web Dev, Robotics, Electronics, IoT) Pop & Glide In */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { x: panelParallaxX, y: panelParallaxY }}
+          className="relative flex-1 w-full z-20"
+        >
           {HERO_ECOSYSTEM_NODES.map((node, idx) => {
             const Icon = getProgramIcon(node.icon);
             const isHighlighted = activeNode?.id === node.id;
             const nodeAccent = getHeroNodeAccent(node.id);
             const entryOffset = getHeroNodeEntryOffset(node.id);
             const floatVec = getHeroNodeFloatVector(node.id);
+            const pos = PANEL_POSITIONS[node.id] ?? {
+              left: `${node.desktopPos.x}%`,
+              top: `${node.desktopPos.y}%`,
+              anchor: node.desktopPos,
+            };
+            const hideOnTablet = node.id === 'web-development' || node.id === 'networking';
 
             return (
               <motion.div
                 key={node.id}
-                style={{
-                  left: `${node.desktopPos.x}%`,
-                  top: `${node.desktopPos.y}%`,
-                }}
+                style={{ left: pos.left, top: pos.top }}
                 initial={
                   prefersReducedMotion
                     ? false
-                    : { opacity: 0, x: entryOffset.x, y: entryOffset.y, scale: 0.88 }
+                    : {
+                        opacity: 0,
+                        x: entryOffset.x,
+                        y: entryOffset.y,
+                        scale: 0.65,
+                      }
                 }
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 transition={{
-                  duration: 0.88,
-                  delay: 1.15 + idx * 0.13,
+                  duration: 0.75,
+                  delay: 1.65 + idx * 0.12,
                   ease: PREMIUM_EASE,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+                className={cn(
+                  'absolute -translate-x-1/2 -translate-y-1/2',
+                  hideOnTablet && 'hidden lg:block',
+                )}
               >
                 <motion.div
                   animate={
@@ -329,127 +297,82 @@ export function HeroEcosystem() {
                   }
                   transition={{
                     duration: floatVec.duration,
-                    delay: 2.3 + node.floatDelay,
+                    delay: 2.6 + node.floatDelay,
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
                 >
-                <Link
-                  to={node.path}
-                  onMouseEnter={() => setActiveNode(node)}
-                  onFocus={() => setActiveNode(node)}
-                  onMouseLeave={() => setActiveNode(null)}
-                  onBlur={() => setActiveNode(null)}
-                  className={cn(
-                    'group flex items-center gap-2.5 rounded-xl border px-3 py-2 transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap backdrop-blur-sm',
-                    nodeAccent.cardBg,
-                    nodeAccent.border,
-                    nodeAccent.hoverBorder,
-                    nodeAccent.hoverShadow,
-                    isHighlighted
-                      ? '-translate-y-1.5 scale-[1.03] shadow-lg'
-                      : 'shadow-[0_10px_24px_-14px_rgba(15,23,42,0.2)] hover:-translate-y-1.5 hover:scale-[1.03]',
-                  )}
-                >
-                  <span
+                  <Link
+                    to={node.path}
+                    onMouseEnter={() => setActiveNode(node)}
+                    onFocus={() => setActiveNode(node)}
+                    onMouseLeave={() => setActiveNode(null)}
+                    onBlur={() => setActiveNode(null)}
                     className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-250',
-                      nodeAccent.iconBg,
-                      nodeAccent.iconText,
-                      nodeAccent.iconHoverBg,
+                      'group flex items-center gap-2.5 rounded-2xl border bg-white/95 px-3 py-2 shadow-[0_14px_32px_-12px_rgba(9,25,77,0.5)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] whitespace-nowrap',
+                      nodeAccent.border,
+                      nodeAccent.hoverBorder,
+                      isHighlighted
+                        ? '-translate-y-1.5 scale-[1.06] ring-2 ring-[#22D3EE]/50'
+                        : 'hover:-translate-y-1.5 hover:scale-[1.05]',
                     )}
-                    aria-hidden="true"
                   >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span className="pr-1">
-                    <span className="block font-display text-xs font-bold leading-tight text-[#0F172A] transition-colors">
-                      {node.label}
-                    </span>
-                    <span className={cn('block font-mono text-[10px] font-semibold', nodeAccent.textAccent)}>
-                      {node.shortTag}
-                    </span>
-                  </span>
-                </Link>
+                    <motion.span
+                      initial={prefersReducedMotion ? false : { scale: 0.6 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.45, delay: 1.75 + idx * 0.12, ease: PREMIUM_EASE }}
+                      className={cn(
+                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all duration-250',
+                        nodeAccent.iconBg,
+                        nodeAccent.iconText,
+                        nodeAccent.iconHoverBg,
+                      )}
+                      aria-hidden="true"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </motion.span>
+                    <div className="pr-0.5">
+                      <span className="block font-display text-xs font-bold leading-tight text-[#0F172A]">
+                        {node.label}
+                      </span>
+                      <span className={cn('block font-mono text-[9px] font-semibold', nodeAccent.textAccent)}>
+                        {node.shortTag}
+                      </span>
+                    </div>
+                  </Link>
                 </motion.div>
               </motion.div>
             );
           })}
-          </motion.div>
-        </div>
-
-        {/* Interactive Node Detail Strip — Enters from bottom */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 2.15, ease: PREMIUM_EASE }}
-          className="relative z-10 mt-2 flex items-center justify-between gap-4 rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r from-white/95 via-[#F5F9FF]/95 to-[#F8F5FF]/95 px-4 py-3 shadow-xs backdrop-blur-sm"
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={displayedNode.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="min-w-0"
-            >
-              <p className="text-xs font-bold text-[#2563EB]">
-                <span className={displayedAccent.textAccent}>
-                  {displayedNode.label}
-                </span>
-                <span aria-hidden="true" className="mx-1.5 text-[#CBD5E1]">
-                  ·
-                </span>
-                <span className="font-medium text-[#64748B]">Swarnim Inotecs Track</span>
-              </p>
-              <p className="truncate text-xs text-[#334155] sm:text-[0.8125rem]">
-                {displayedNode.summary}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-          <Link
-            to={displayedNode.path}
-            className="group/exp inline-flex items-center gap-1 rounded-lg bg-[#2563EB]/10 px-2.5 py-1.5 text-xs font-semibold text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white whitespace-nowrap shrink-0"
-          >
-            <span>Explore</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/exp:translate-x-0.5" aria-hidden="true" />
-          </Link>
         </motion.div>
-      </motion.div>
+      </div>
 
-      {/* Mobile Clean Ecosystem Grid (< 640px) — Zero Overlap, Full Tap Targets */}
+      {/* Mobile Robotic Hand + 4 Core STEM Cards (< 640px) */}
       <motion.div
         initial={prefersReducedMotion ? false : { opacity: 0.2, x: 40, scale: 0.96 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ duration: 0.6, delay: 0.15, ease: PREMIUM_EASE }}
-        className="rounded-2xl border border-[#DCE8FF] bg-gradient-to-br from-[#F8FAFF] via-white to-[#EEF4FF] p-5 sm:hidden"
+        transition={{ duration: 0.85, delay: 0.15, ease: PREMIUM_EASE }}
+        className="rounded-3xl border border-white/20 bg-[#0C2266]/80 p-3.5 shadow-[0_20px_44px_-20px_rgba(9,25,77,0.65)] backdrop-blur-md sm:hidden"
       >
-        <div className="flex items-center gap-3.5 border-b border-[#DCE8FF] pb-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-1 border border-[#DCE8FF] shadow-sm overflow-hidden">
-            <img src={logoImg} alt="Swarnim Inotecs" className="h-full w-full object-contain" />
-          </div>
-          <div>
-            <p className="font-display text-sm font-bold text-[#0B1F4B]">
-              Swarnim Inotecs Ecosystem
-            </p>
-            <p className="text-xs text-[#64748B]">Tap any technology domain to explore</p>
-          </div>
+        <div className="relative overflow-hidden rounded-2xl">
+          <img
+            src={roboticHandImg}
+            alt="Futuristic robotic hand cradling glowing cyan and violet energy core"
+            className="h-52 w-full object-cover object-right-bottom"
+          />
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
-          {HERO_ECOSYSTEM_NODES.map((node) => {
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          {HERO_ECOSYSTEM_NODES.filter((n) =>
+            ['coding', 'ai', 'robotics', 'iot'].includes(n.id),
+          ).map((node) => {
             const Icon = getProgramIcon(node.icon);
             const nodeAccent = getHeroNodeAccent(node.id);
             return (
               <Link
                 key={node.id}
                 to={node.path}
-                className={cn(
-                  'flex min-h-[48px] items-center gap-2.5 rounded-xl border bg-white px-3 py-2.5 transition-all duration-200',
-                  nodeAccent.border,
-                  nodeAccent.hoverBorder,
-                )}
+                className="flex min-h-[48px] items-center gap-2.5 rounded-xl border border-white/20 bg-white/95 px-3 py-2.5 transition-all duration-200"
               >
                 <span
                   className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', nodeAccent.iconBg, nodeAccent.iconText)}

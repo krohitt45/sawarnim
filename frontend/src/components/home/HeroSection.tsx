@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, ChevronDown, GraduationCap, Layers, MonitorSmartphone } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Button } from '../ui/Button';
 import { HeroEcosystem } from './HeroEcosystem';
 import { PREMIUM_EASE, getIsMobileViewport } from '../../lib/motionVariants';
+import roboticHandHeroImg from '../../assets/images/hero_robotic_hand.jpg';
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -15,63 +16,83 @@ export function HeroSection() {
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
-  const blobLeftY = useTransform(scrollYProgress, [0, 1], [0, 48]);
-  const blobRightY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  const bgParallaxY = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const visualScrollScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
 
   const scaleDist = (px: number) => (isMobile ? Math.round(px * 0.35) : px);
 
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden border-b border-[#E2E8F0] bg-gradient-to-br from-[#EEF4FF] via-[#F5EEFF] to-[#ECFEFF] pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20"
+      className="relative overflow-hidden border-b border-[#1E3A8A]/40 bg-gradient-to-br from-[#071542] via-[#0E2773] to-[#1D1B6B] pt-12 pb-14 text-white sm:pt-16 sm:pb-18 lg:min-h-[620px] lg:pt-20 lg:pb-20"
     >
-      {/* Rich Multi-Color Aurora Gradient Blobs with Subtle Scroll Parallax */}
+      {/* Ambient Royal-Blue & Electric-Violet Studio Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 top-10 h-[440px] w-[440px] rounded-full bg-[#2563EB]/25 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-1/4 -bottom-24 h-80 w-80 rounded-full bg-[#7C3AED]/25 blur-3xl"
+      />
+
+      {/* Stage 1 (0.1s–1.2s): Robotic Hand Enters From Right With Zoom Effect */}
       <motion.div
         aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: blobLeftY }}
-        className="pointer-events-none absolute -left-24 -top-20 h-96 w-96 rounded-full bg-[#2563EB]/16 blur-3xl swarnim-orb-glow"
-      />
-      <motion.div
-        aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { y: blobRightY }}
-        className="pointer-events-none absolute right-0 -top-16 h-[420px] w-[420px] rounded-full bg-[#7C3AED]/18 blur-3xl swarnim-orb-glow"
-      />
+        initial={prefersReducedMotion ? false : { opacity: 0, x: 180, y: 40, scale: 0.78 }}
+        animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+        transition={{ duration: 1.15, delay: 0.12, ease: PREMIUM_EASE }}
+        style={prefersReducedMotion ? undefined : { y: bgParallaxY }}
+        className="pointer-events-none absolute inset-0 hidden sm:block"
+      >
+        <img
+          src={roboticHandHeroImg}
+          alt=""
+          className="h-full w-full object-cover object-right-bottom select-none"
+          style={{
+            maskImage:
+              'linear-gradient(to top, rgba(0,0,0,1) 46%, rgba(0,0,0,0.88) 58%, rgba(0,0,0,0) 72%)',
+            WebkitMaskImage:
+              'linear-gradient(to top, rgba(0,0,0,1) 46%, rgba(0,0,0,0.88) 58%, rgba(0,0,0,0) 72%)',
+          }}
+        />
+        {/* Left-to-Right Royal-Blue Contrast Scrim for Razor-Sharp Typography */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071542]/95 via-[#0E2773]/60 to-transparent" />
+      </motion.div>
+
+      {/* Subtle Dot-Matrix Accent Overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#06B6D4]/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 right-1/4 h-72 w-72 rounded-full bg-[#EC4899]/10 blur-3xl"
-      />
-      {/* Background Dot Matrix Pattern */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-45"
+        className="pointer-events-none absolute right-10 bottom-20 hidden h-28 w-28 opacity-45 lg:block"
         style={{
-          backgroundImage: 'radial-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
+          backgroundImage: 'radial-gradient(rgba(186, 230, 253, 0.75) 1.5px, transparent 1.5px)',
+          backgroundSize: '12px 12px',
         }}
       />
 
       <Container className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left Side: Coordinated Directional Entrance */}
-          <div className="lg:col-span-6 space-y-6">
+          <motion.div
+            initial={prefersReducedMotion ? false : { scale: 0.94 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 1.1, ease: PREMIUM_EASE }}
+            className="lg:col-span-6 space-y-6"
+          >
             {/* 1. Eyebrow badge from left (-100px) */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-100) }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, delay: 0.15, ease: PREMIUM_EASE }}
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/25 bg-white/85 px-3.5 py-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] shadow-xs backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#EC4899] animate-pulse" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#22D3EE]/35 bg-white/10 px-3.5 py-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#67E8F9] backdrop-blur-md">
+                <span className="h-2 w-2 rounded-full bg-[#22D3EE] animate-pulse" aria-hidden="true" />
                 TECHNOLOGY EDUCATION FOR THE NEXT GENERATION
               </span>
             </motion.div>
 
             {/* 2. Main heading line by line from left (-120px) */}
-            <h1 className="type-display text-[#0F172A]">
+            <h1 className="type-display text-white">
               <motion.span
                 className="block"
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-120), y: 14 }}
@@ -88,32 +109,9 @@ export function HeroSection() {
               >
                 Technology.{' '}
                 <span className="relative inline-block">
-                  <span className="bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#06B6D4] bg-clip-text text-transparent swarnim-gradient-animate">
+                  <span className="relative z-10 inline-block rounded-lg bg-gradient-to-r from-[#7C3AED]/90 via-[#6366F1]/85 to-[#06B6D4]/85 px-2.5 py-0.5 text-white shadow-[0_8px_24px_-6px_rgba(124,58,237,0.55)]">
                     Build It.
                   </span>
-                  <svg
-                    viewBox="0 0 180 12"
-                    fill="none"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 w-full"
-                  >
-                    <defs>
-                      <linearGradient id="hero-underline-grad" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stopColor="#2563EB" />
-                        <stop offset="55%" stopColor="#7C3AED" />
-                        <stop offset="100%" stopColor="#06B6D4" />
-                      </linearGradient>
-                    </defs>
-                    <motion.path
-                      d="M3 8.5C46 2.8 118 2.2 177 7.2"
-                      stroke="url(#hero-underline-grad)"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 1.05, delay: 1.15, ease: PREMIUM_EASE }}
-                    />
-                  </svg>
                 </span>
               </motion.span>
             </h1>
@@ -123,21 +121,26 @@ export function HeroSection() {
               initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-80), y: 16 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
               transition={{ duration: 0.95, delay: 0.95, ease: PREMIUM_EASE }}
-              className="type-body-lg max-w-[36rem]"
+              className="type-body-lg max-w-[36rem] text-blue-100/90"
             >
               From computer fundamentals and coding to robotics, electronics and artificial
               intelligence, we empower students from Classes 6–12 to explore technology, build
               real-world projects and develop skills for the future.
             </motion.p>
 
-            {/* 4 & 5. Primary CTA (bottom-left + scale) & Secondary CTA (left, slight delay) */}
+            {/* 4 & 5. Pill CTA Buttons */}
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-48), y: 24, scale: 0.92 }}
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 transition={{ duration: 0.85, delay: 1.35, ease: PREMIUM_EASE }}
               >
-                <Button to="/programs" size="lg">
+                <Button
+                  to="/programs"
+                  variant="dark-primary"
+                  size="lg"
+                  className="rounded-full px-7 shadow-[0_10px_28px_-6px_rgba(6,182,212,0.55)]"
+                >
                   <span>Explore Our Programs</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" aria-hidden="true" />
                 </Button>
@@ -148,71 +151,26 @@ export function HeroSection() {
                 animate={{ opacity: 1, x: 0, y: 0 }}
                 transition={{ duration: 0.85, delay: 1.55, ease: PREMIUM_EASE }}
               >
-                <Button to="/book-demo" variant="secondary" size="lg">
+                <Button
+                  to="/book-demo"
+                  variant="dark-secondary"
+                  size="lg"
+                  className="rounded-full border-[#22D3EE]/70 px-7 hover:border-[#22D3EE] hover:bg-[#06B6D4]/20"
+                >
                   Book a Free Demo
                 </Button>
               </motion.div>
             </div>
+          </motion.div>
 
-            {/* 6. Student information badges sequentially from bottom-left */}
-            <div className="flex flex-wrap items-center gap-2.5 border-t border-[#2563EB]/15 pt-5 text-xs font-semibold sm:text-sm">
-              <motion.span
-                initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.75, delay: 1.78, ease: PREMIUM_EASE }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/20 bg-white/85 px-3 py-1.5 text-[#1D4ED8] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <GraduationCap className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-                <span>For Students</span>
-              </motion.span>
-              <motion.span
-                initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.75, delay: 1.94, ease: PREMIUM_EASE }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/20 bg-white/85 px-3 py-1.5 text-[#6D28D9] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <Layers className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
-                <span>Classes 6–12</span>
-              </motion.span>
-              <motion.span
-                initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.75, delay: 2.1, ease: PREMIUM_EASE }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/25 bg-white/85 px-3 py-1.5 text-[#0E7490] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <MonitorSmartphone className="h-4 w-4 text-[#06B6D4]" aria-hidden="true" />
-                <span>Online &amp; Offline Learning</span>
-              </motion.span>
-            </div>
-          </div>
-
-          {/* Right Side: Interactive Animated Technology Ecosystem */}
-          <div className="lg:col-span-6">
-            <HeroEcosystem />
-          </div>
-        </div>
-
-        {/* 7-10s Transition to Exploration: Animated Scroll Cue */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 2.35, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-10 hidden sm:flex justify-center"
-        >
-          <a
-            href="#value-strip"
-            className="group inline-flex items-center gap-2 rounded-full border border-[#2563EB]/20 bg-white/80 px-4 py-1.5 text-xs font-semibold text-[#475569] shadow-xs backdrop-blur-sm transition-colors hover:border-[#2563EB]/45 hover:text-[#2563EB]"
+          {/* Right Side: Universe Orbital Core + Floating STEM Cards */}
+          <motion.div
+            style={prefersReducedMotion ? undefined : { scale: visualScrollScale }}
+            className="lg:col-span-6"
           >
-            <span>Scroll to explore</span>
-            <motion.span
-              animate={prefersReducedMotion ? undefined : { y: [0, 3.5, 0] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-              aria-hidden="true"
-            >
-              <ChevronDown className="h-3.5 w-3.5 text-[#2563EB]" />
-            </motion.span>
-          </a>
-        </motion.div>
+            <HeroEcosystem />
+          </motion.div>
+        </div>
       </Container>
     </section>
   );
