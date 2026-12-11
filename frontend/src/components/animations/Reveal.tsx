@@ -16,7 +16,7 @@ export function Reveal({
   children,
   delay = 0,
   distance = 36,
-  duration = 0.65,
+  duration = 0.9,
   direction = 'up',
   scaleFrom,
   className,

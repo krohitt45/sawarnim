@@ -62,7 +62,7 @@ export function HeroSection() {
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-100) }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.65, delay: 0.08, ease: PREMIUM_EASE }}
+              transition={{ duration: 0.9, delay: 0.15, ease: PREMIUM_EASE }}
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-[#7C3AED]/25 bg-white/85 px-3.5 py-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#2563EB] shadow-xs backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#EC4899] animate-pulse" aria-hidden="true" />
@@ -76,7 +76,7 @@ export function HeroSection() {
                 className="block"
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-120), y: 14 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.72, delay: 0.28, ease: PREMIUM_EASE }}
+                transition={{ duration: 1.0, delay: 0.4, ease: PREMIUM_EASE }}
               >
                 Don&apos;t Just Learn
               </motion.span>
@@ -84,7 +84,7 @@ export function HeroSection() {
                 className="block"
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-120), y: 14 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.72, delay: 0.44, ease: PREMIUM_EASE }}
+                transition={{ duration: 1.0, delay: 0.65, ease: PREMIUM_EASE }}
               >
                 Technology.{' '}
                 <span className="relative inline-block">
@@ -111,7 +111,7 @@ export function HeroSection() {
                       strokeLinecap="round"
                       initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
                       animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.75, delay: 0.78, ease: PREMIUM_EASE }}
+                      transition={{ duration: 1.05, delay: 1.15, ease: PREMIUM_EASE }}
                     />
                   </svg>
                 </span>
@@ -122,7 +122,7 @@ export function HeroSection() {
             <motion.p
               initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-80), y: 16 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.68, delay: 0.68, ease: PREMIUM_EASE }}
+              transition={{ duration: 0.95, delay: 0.95, ease: PREMIUM_EASE }}
               className="type-body-lg max-w-[36rem]"
             >
               From computer fundamentals and coding to robotics, electronics and artificial
@@ -135,7 +135,7 @@ export function HeroSection() {
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-48), y: 24, scale: 0.92 }}
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-                transition={{ duration: 0.62, delay: 0.96, ease: PREMIUM_EASE }}
+                transition={{ duration: 0.85, delay: 1.35, ease: PREMIUM_EASE }}
               >
                 <Button to="/programs" size="lg">
                   <span>Explore Our Programs</span>
@@ -146,7 +146,7 @@ export function HeroSection() {
               <motion.div
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-60), y: 10 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.6, delay: 1.12, ease: PREMIUM_EASE }}
+                transition={{ duration: 0.85, delay: 1.55, ease: PREMIUM_EASE }}
               >
                 <Button to="/book-demo" variant="secondary" size="lg">
                   Book a Free Demo
@@ -159,7 +159,7 @@ export function HeroSection() {
               <motion.span
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.55, delay: 1.28, ease: PREMIUM_EASE }}
+                transition={{ duration: 0.75, delay: 1.78, ease: PREMIUM_EASE }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/20 bg-white/85 px-3 py-1.5 text-[#1D4ED8] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <GraduationCap className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
@@ -168,7 +168,7 @@ export function HeroSection() {
               <motion.span
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.55, delay: 1.4, ease: PREMIUM_EASE }}
+                transition={{ duration: 0.75, delay: 1.94, ease: PREMIUM_EASE }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#7C3AED]/20 bg-white/85 px-3 py-1.5 text-[#6D28D9] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <Layers className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function HeroSection() {
               <motion.span
                 initial={prefersReducedMotion ? false : { opacity: 0, x: scaleDist(-36), y: 20 }}
                 animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.55, delay: 1.52, ease: PREMIUM_EASE }}
+                transition={{ duration: 0.75, delay: 2.1, ease: PREMIUM_EASE }}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/25 bg-white/85 px-3 py-1.5 text-[#0E7490] shadow-xs whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <MonitorSmartphone className="h-4 w-4 text-[#06B6D4]" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function HeroSection() {
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.7, delay: 2.35, ease: [0.22, 1, 0.36, 1] }}
           className="mt-10 hidden sm:flex justify-center"
         >
           <a

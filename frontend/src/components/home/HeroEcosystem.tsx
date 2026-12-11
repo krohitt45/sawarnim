@@ -61,7 +61,7 @@ export function HeroEcosystem() {
         onMouseLeave={handleMouseLeaveStage}
         initial={prefersReducedMotion ? false : { opacity: 0.2, x: 140, scale: 0.94 }}
         animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ duration: 0.78, delay: 0.08, ease: PREMIUM_EASE }}
+        transition={{ duration: 1.05, delay: 0.15, ease: PREMIUM_EASE }}
         className="relative hidden sm:flex flex-col justify-between overflow-hidden rounded-3xl border border-[#7C3AED]/20 bg-gradient-to-br from-[#EFF6FF] via-white/95 to-[#F3E8FF]/70 p-5 shadow-[0_28px_64px_-24px_rgba(37,99,235,0.28),0_12px_32px_-18px_rgba(124,58,237,0.22)] sm:h-[490px] lg:h-[510px]"
       >
         <div
@@ -102,7 +102,7 @@ export function HeroEcosystem() {
             fill="url(#hero-eco-grid)"
             initial={prefersReducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.35, ease: PREMIUM_EASE }}
+            transition={{ duration: 0.8, delay: 0.55, ease: PREMIUM_EASE }}
           />
           <rect width="100" height="100" fill="url(#hero-orb-aura)" />
 
@@ -119,8 +119,8 @@ export function HeroEcosystem() {
             initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
             animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: 360 }}
             transition={{
-              scale: { duration: 0.7, delay: 0.42, ease: PREMIUM_EASE },
-              opacity: { duration: 0.5, delay: 0.42 },
+              scale: { duration: 1.0, delay: 0.65, ease: PREMIUM_EASE },
+              opacity: { duration: 0.7, delay: 0.65 },
               rotate: { duration: 36, repeat: Infinity, ease: 'linear' },
             }}
             style={{ transformOrigin: '50px 46px' }}
@@ -137,8 +137,8 @@ export function HeroEcosystem() {
             initial={prefersReducedMotion ? false : { scale: 0.55, opacity: 0 }}
             animate={prefersReducedMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, rotate: -360 }}
             transition={{
-              scale: { duration: 0.75, delay: 0.48, ease: PREMIUM_EASE },
-              opacity: { duration: 0.5, delay: 0.48 },
+              scale: { duration: 1.05, delay: 0.75, ease: PREMIUM_EASE },
+              opacity: { duration: 0.7, delay: 0.75 },
               rotate: { duration: 48, repeat: Infinity, ease: 'linear' },
             }}
             style={{ transformOrigin: '50px 46px' }}
@@ -163,8 +163,8 @@ export function HeroEcosystem() {
                   initial={prefersReducedMotion ? { pathLength: 1 } : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{
-                    duration: 0.65,
-                    delay: 1.05 + idx * 0.06,
+                    duration: 0.95,
+                    delay: 1.55 + idx * 0.1,
                     ease: PREMIUM_EASE,
                   }}
                 />
@@ -236,8 +236,8 @@ export function HeroEcosystem() {
               initial={prefersReducedMotion ? false : { scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{
-                scale: { duration: 0.68, delay: 0.5, ease: PREMIUM_EASE },
-                opacity: { duration: 0.5, delay: 0.5 },
+                scale: { duration: 0.95, delay: 0.75, ease: PREMIUM_EASE },
+                opacity: { duration: 0.7, delay: 0.75 },
               }}
               className="relative flex h-32 w-32 items-center justify-center"
             >
@@ -315,8 +315,8 @@ export function HeroEcosystem() {
                 }
                 animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
                 transition={{
-                  duration: 0.62,
-                  delay: 0.78 + idx * 0.08,
+                  duration: 0.88,
+                  delay: 1.15 + idx * 0.13,
                   ease: PREMIUM_EASE,
                 }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
@@ -329,7 +329,7 @@ export function HeroEcosystem() {
                   }
                   transition={{
                     duration: floatVec.duration,
-                    delay: 1.5 + node.floatDelay,
+                    delay: 2.3 + node.floatDelay,
                     repeat: Infinity,
                     ease: 'easeInOut',
                   }}
@@ -382,7 +382,7 @@ export function HeroEcosystem() {
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 36 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 1.4, ease: PREMIUM_EASE }}
+          transition={{ duration: 0.85, delay: 2.15, ease: PREMIUM_EASE }}
           className="relative z-10 mt-2 flex items-center justify-between gap-4 rounded-2xl border border-[#7C3AED]/20 bg-gradient-to-r from-white/95 via-[#F5F9FF]/95 to-[#F8F5FF]/95 px-4 py-3 shadow-xs backdrop-blur-sm"
         >
           <AnimatePresence mode="wait">
