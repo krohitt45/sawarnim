@@ -16,9 +16,9 @@ export function Reveal({
   children,
   delay = 0,
   distance = 36,
-  duration = 0.9,
+  duration = 0.85,
   direction = 'up',
-  scaleFrom,
+  scaleFrom = 0.96,
   className,
 }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -41,13 +41,13 @@ export function Reveal({
       initial={{
         opacity: 0,
         ...initialOffset,
-        ...(scaleFrom !== undefined ? { scale: scaleFrom } : {}),
+        scale: scaleFrom,
       }}
       whileInView={{
         opacity: 1,
         x: 0,
         y: 0,
-        ...(scaleFrom !== undefined ? { scale: 1 } : {}),
+        scale: 1,
       }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration, delay, ease: PREMIUM_EASE }}

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { Menu } from 'lucide-react';
 import { PRIMARY_NAV_ITEMS } from '../../data/navigation';
@@ -16,6 +17,9 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isScrolled = useScrollPosition(12);
   const prefersReducedMotion = useReducedMotion();
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const baseNavDelay = isHome ? 2.48 : 0.05;
 
   const handleCloseMobileMenu = useCallback(() => {
     setMobileMenuOpen(false);
@@ -27,18 +31,18 @@ export function Navbar() {
         className={cn(
           'sticky top-0 z-40 w-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
           isScrolled
-            ? 'border-b border-[#E2E8F0]/90 bg-white/90 backdrop-blur-md shadow-[0_10px_30px_-18px_rgba(37,99,235,0.22)]'
-            : 'border-b border-transparent bg-white/95 backdrop-blur-sm',
+            ? 'border-b border-white/15 bg-[#091A52]/95 backdrop-blur-md shadow-[0_12px_30px_-16px_rgba(6,182,212,0.3)]'
+            : 'border-b border-white/10 bg-[#0B1F5E]/92 backdrop-blur-md',
         )}
       >
-        <Container size="wide" className="flex h-[72px] items-center justify-between gap-4 xl:gap-8">
+        <Container size="wide" className="flex h-[62px] items-center justify-between gap-4 xl:gap-8">
           {/* Zone 1: Modular Brand Wordmark */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, x: -10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: baseNavDelay, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Logo />
+            <Logo tone="dark" />
           </motion.div>
 
           {/* Zone 2: Desktop Single-Line Primary Navigation */}
@@ -49,17 +53,18 @@ export function Navbar() {
             {PRIMARY_NAV_ITEMS.map((item, idx) => (
               <motion.div
                 key={item.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: 0.38,
-                  delay: 0.05 + idx * 0.045,
+                  duration: 0.42,
+                  delay: baseNavDelay + 0.06 + idx * 0.05,
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
                 {item.children && item.children.length > 0 ? (
                   <NavDropdown
                     item={item}
+                    tone="dark"
                     linkParentDirectly={
                       item.id === 'programs' || item.id === 'schools' || item.id === 'students'
                     }
@@ -69,6 +74,7 @@ export function Navbar() {
                     label={item.label}
                     path={item.path}
                     exact={item.exact}
+                    tone="dark"
                   />
                 )}
               </motion.div>
@@ -77,13 +83,13 @@ export function Navbar() {
 
           {/* Zone 3: Single Primary Action & Mobile Hamburger */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, delay: baseNavDelay + 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="flex items-center gap-3 shrink-0"
           >
             <div className="hidden lg:block">
-              <Button to={WEBSITE_CONFIG.ctaPath} size="sm">
+              <Button to={WEBSITE_CONFIG.ctaPath} variant="dark-primary" size="sm" className="rounded-full px-5">
                 {WEBSITE_CONFIG.ctaLabel}
               </Button>
             </div>
@@ -93,7 +99,7 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#0B1F4B] transition-colors hover:bg-[#F3F7FF] hover:border-[#2563EB]/30 lg:hidden cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 lg:hidden cursor-pointer"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>

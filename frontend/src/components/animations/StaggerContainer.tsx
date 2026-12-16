@@ -53,11 +53,12 @@ export function StaggerItem({ children, className }: StaggerItemProps) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 30 },
+        hidden: { opacity: 0, y: 30, scale: 0.92 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+          scale: 1,
+          transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
         },
       }}
       className={className}

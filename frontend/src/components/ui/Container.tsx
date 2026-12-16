@@ -9,9 +9,9 @@ interface ContainerProps {
 }
 
 const SIZE_MAP = {
-  narrow: 'max-w-4xl',
-  default: 'max-w-[78rem]',
-  wide: 'max-w-[84rem]',
+  narrow: 'max-w-5xl',
+  default: 'max-w-[90rem]',
+  wide: 'max-w-[96rem]',
 };
 
 export function Container({
@@ -21,7 +21,7 @@ export function Container({
   children,
 }: ContainerProps) {
   return (
-    <Component className={cn('mx-auto w-full px-5 sm:px-6 lg:px-8', SIZE_MAP[size], className)}>
+    <Component className={cn('mx-auto w-full px-4 sm:px-5 lg:px-6', SIZE_MAP[size], className)}>
       {children}
     </Component>
   );

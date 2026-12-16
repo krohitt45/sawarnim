@@ -14,7 +14,8 @@ export function IntroductionSection() {
     target: sectionRef,
     offset: ['start end', 'end start'],
   });
-  const imageY = useTransform(scrollYProgress, [0, 1], [18, -18]);
+  const imageY = useTransform(scrollYProgress, [0, 1], [20, -20]);
+  const imageScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.94, 1.02, 0.98]);
 
   return (
     <section ref={sectionRef} className="relative overflow-hidden bg-white py-16 sm:py-20 lg:py-24">
@@ -54,7 +55,7 @@ export function IntroductionSection() {
 
           <Reveal direction="right" delay={0.1} className="lg:col-span-6">
             <motion.div
-              style={prefersReducedMotion ? undefined : { y: imageY }}
+              style={prefersReducedMotion ? undefined : { y: imageY, scale: imageScale }}
               className="group flex h-full flex-col gap-3"
             >
               <MediaFrame

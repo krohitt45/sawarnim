@@ -11,9 +11,15 @@ import type { NavItemConfig } from '../../types';
 interface NavDropdownProps {
   item: NavItemConfig;
   linkParentDirectly?: boolean;
+  tone?: 'light' | 'dark';
 }
 
-export function NavDropdown({ item, linkParentDirectly = false }: NavDropdownProps) {
+export function NavDropdown({
+  item,
+  linkParentDirectly = false,
+  tone = 'light',
+}: NavDropdownProps) {
+  const isDark = tone === 'dark';
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<number | null>(null);
@@ -70,8 +76,14 @@ export function NavDropdown({ item, linkParentDirectly = false }: NavDropdownPro
               onClick={() => setIsOpen(false)}
               aria-current={pathname === item.path ? 'page' : undefined}
               className={cn(
-                'inline-flex items-center py-2 text-[0.9375rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150',
-                isActive ? 'text-[#2563EB] font-semibold' : 'text-[#111827] hover:text-[#2563EB]',
+                'inline-flex items-center py-2 text-[0.875rem] font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors duration-150',
+                isDark
+                  ? isActive
+                    ? 'text-[#67E8F9] font-semibold'
+                    : 'text-slate-200 hover:text-[#67E8F9]'
+                  : isActive
+                    ? 'text-[#2563EB] font-semibold'
+                    : 'text-[#111827] hover:text-[#2563EB]',
               )}
             >
               {item.label}
@@ -84,7 +96,13 @@ export function NavDropdown({ item, linkParentDirectly = false }: NavDropdownPro
               aria-label={`Toggle ${item.label} menu`}
               className={cn(
                 'inline-flex h-8 w-6 items-center justify-center rounded-md transition-colors duration-150 cursor-pointer',
-                isActive ? 'text-[#2563EB]' : 'text-[#64748B] hover:text-[#2563EB]',
+                isDark
+                  ? isActive
+                    ? 'text-[#67E8F9]'
+                    : 'text-slate-300 hover:text-[#67E8F9]'
+                  : isActive
+                    ? 'text-[#2563EB]'
+                    : 'text-[#64748B] hover:text-[#2563EB]',
               )}
             >
               <ChevronDown
@@ -100,8 +118,14 @@ export function NavDropdown({ item, linkParentDirectly = false }: NavDropdownPro
             aria-expanded={isOpen}
             aria-haspopup="menu"
             className={cn(
-              'inline-flex items-center gap-1 py-2 text-[0.9375rem] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer',
-              isActive ? 'text-[#2563EB] font-semibold' : 'text-[#111827] hover:text-[#2563EB]',
+              'inline-flex items-center gap-1 py-2 text-[0.875rem] font-medium tracking-wide whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer',
+              isDark
+                ? isActive
+                  ? 'text-[#67E8F9] font-semibold'
+                  : 'text-slate-200 hover:text-[#67E8F9]'
+                : isActive
+                  ? 'text-[#2563EB] font-semibold'
+                  : 'text-[#111827] hover:text-[#2563EB]',
             )}
           >
             <span>{item.label}</span>
