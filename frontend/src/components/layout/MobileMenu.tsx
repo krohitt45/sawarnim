@@ -50,23 +50,29 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+        <div
+          key="mobile-menu-dialog"
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#0B1F4B]/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#071133]/55 backdrop-blur-sm"
             aria-hidden="true"
           />
 
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: '100%' }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.4, x: '100%' }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: '100%' }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-2xl"
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0.4, x: '100%' }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-[-20px_0_50px_-12px_rgba(7,17,51,0.35)]"
           >
             <div className="flex h-[72px] items-center justify-between border-b border-[#E5E7EB] px-5">
               <Logo onClick={onClose} />
@@ -82,7 +88,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
             <nav aria-label="Mobile primary navigation" className="flex-1 overflow-y-auto px-5 py-5">
               <ul className="space-y-1">
-                {PRIMARY_NAV_ITEMS.map((item) => {
+                {PRIMARY_NAV_ITEMS.map((item, idx) => {
                   const hasChildren = Boolean(item.children && item.children.length > 0);
                   const isExpanded = expandedGroup === item.id;
                   const isActive = item.exact
@@ -96,13 +102,22 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
                   if (!hasChildren) {
                     return (
-                      <li key={item.id}>
+                      <motion.li
+                        key={item.id}
+                        initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.35,
+                          delay: 0.08 + idx * 0.04,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
                         <Link
                           to={item.path}
                           onClick={onClose}
                           aria-current={isActive ? 'page' : undefined}
                           className={cn(
-                            'flex min-h-[46px] items-center rounded-xl px-3.5 text-[0.96875rem] font-semibold transition-colors',
+                            'flex min-h-[46px] items-center rounded-xl px-3.5 text-[0.96875rem] font-semibold transition-colors duration-200',
                             isActive
                               ? 'bg-[#F3F7FF] text-[#2563EB]'
                               : 'text-[#0B1F4B] hover:bg-[#F3F7FF]',
@@ -110,18 +125,28 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                         >
                           {item.label}
                         </Link>
-                      </li>
+                      </motion.li>
                     );
                   }
 
                   return (
-                    <li key={item.id} className="rounded-xl">
+                    <motion.li
+                      key={item.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: 18 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.35,
+                        delay: 0.08 + idx * 0.04,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="rounded-xl"
+                    >
                       <button
                         type="button"
                         onClick={() => toggleGroup(item.id)}
                         aria-expanded={isExpanded}
                         className={cn(
-                          'flex min-h-[46px] w-full items-center justify-between rounded-xl px-3.5 text-[0.96875rem] font-semibold transition-colors cursor-pointer',
+                          'flex min-h-[46px] w-full items-center justify-between rounded-xl px-3.5 text-[0.96875rem] font-semibold transition-colors duration-200 cursor-pointer',
                           isActive
                             ? 'bg-[#F3F7FF] text-[#2563EB]'
                             : 'text-[#0B1F4B] hover:bg-[#F3F7FF]',
@@ -130,7 +155,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                         <span>{item.label}</span>
                         <ChevronDown
                           className={cn(
-                            'h-4 w-4 text-[#64748B] transition-transform duration-150',
+                            'h-4 w-4 text-[#64748B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                             isExpanded && 'rotate-180 text-[#2563EB]',
                           )}
                           aria-hidden="true"
@@ -143,7 +168,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.18 }}
+                            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                             className="overflow-hidden pl-2 pt-1 pb-2 space-y-0.5"
                           >
                             {item.children!.map((subItem) => {
@@ -182,7 +207,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                           </motion.ul>
                         )}
                       </AnimatePresence>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ul>
