@@ -15,10 +15,10 @@ interface RevealProps {
 export function Reveal({
   children,
   delay = 0,
-  distance = 36,
-  duration = 0.85,
+  distance = 44,
+  duration = 1.05,
   direction = 'up',
-  scaleFrom = 0.96,
+  scaleFrom = 0.95,
   className,
 }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -49,7 +49,7 @@ export function Reveal({
         y: 0,
         scale: 1,
       }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: false, amount: 0.12 }}
       transition={{ duration, delay, ease: PREMIUM_EASE }}
       className={className}
     >

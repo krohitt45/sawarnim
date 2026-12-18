@@ -9,7 +9,7 @@ interface StaggerContainerProps {
 
 export function StaggerContainer({
   children,
-  staggerDelay = 0.12,
+  staggerDelay = 0.15,
   className,
 }: StaggerContainerProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -22,7 +22,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: false, amount: 0.1 }}
       variants={{
         hidden: {},
         visible: {
@@ -58,7 +58,7 @@ export function StaggerItem({ children, className }: StaggerItemProps) {
           opacity: 1,
           y: 0,
           scale: 1,
-          transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
+          transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
         },
       }}
       className={className}
