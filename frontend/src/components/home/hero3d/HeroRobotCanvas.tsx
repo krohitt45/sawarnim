@@ -54,9 +54,12 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
   const isSpeakingRef = useRef(true);
   const isMutedRef = useRef(false);
   const hasSpokenOnceRef = useRef(false);
+  const hasWelcomedRef = useRef(false);
+  const conversationActiveRef = useRef(true);
   const speechIdRef = useRef(0);
   const speakDelayTimerRef = useRef<number | null>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
+  const startListeningRef = useRef<() => void>(() => {});
 
   isSpeakingRef.current = isSpeaking;
   isMutedRef.current = isMuted;
@@ -90,11 +93,20 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
         utterance.onstart = () => {
           if (currentSpeechId !== speechIdRef.current) return;
           hasSpokenOnceRef.current = true;
+          hasWelcomedRef.current = true;
           if (!isMutedRef.current) setIsSpeaking(true);
         };
         utterance.onend = () => {
           if (currentSpeechId !== speechIdRef.current) return;
           setIsSpeaking(false);
+          // Automatically re-enter continuous listening mode after robot finishes speaking
+          if (conversationActiveRef.current && !isMutedRef.current) {
+            window.setTimeout(() => {
+              if (conversationActiveRef.current && !isMutedRef.current) {
+                startListeningRef.current();
+              }
+            }, 220);
+          }
         };
         utterance.onerror = () => {
           if (currentSpeechId !== speechIdRef.current) return;
@@ -119,22 +131,38 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
   }, []);
 
   const toggleSpeak = useCallback(() => {
-    if (!isMutedRef.current && (isSpeakingRef.current || window.speechSynthesis?.speaking)) {
+    if (!isMutedRef.current && (isSpeakingRef.current || conversationActiveRef.current || window.speechSynthesis?.speaking)) {
+      // Close both speaking & continuous listening mode
       isMutedRef.current = true;
+      conversationActiveRef.current = false;
+      speechIdRef.current += 1;
       setIsMuted(true);
       setIsSpeaking(false);
+      setIsListening(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
       return;
     }
 
+    // Re-open voice & continuous listening mode
     isMutedRef.current = false;
+    conversationActiveRef.current = true;
     setIsMuted(false);
-    const lastBotMsg =
-      [...messages].reverse().find((m) => m.role === 'assistant')?.text ?? FIRST_GREETING;
-    speakText(lastBotMsg);
-  }, [messages, speakText]);
+    if (hasWelcomedRef.current) {
+      // Already welcomed earlier — go directly to listening mode without repeating welcome
+      startListeningRef.current();
+    } else {
+      speakText(FIRST_GREETING);
+    }
+  }, [speakText]);
 
   const handleSendQuestion = useCallback(
     async (questionText: string) => {
@@ -170,13 +198,8 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
     [isThinking, speakText]
   );
 
-  const toggleVoiceInput = useCallback(() => {
-    if (isListening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-      return;
-    }
-
+  const startListening = useCallback(() => {
+    if (isMutedRef.current || !conversationActiveRef.current) return;
     if (typeof window === 'undefined') return;
     const win = window as unknown as {
       SpeechRecognition?: new () => {
@@ -184,7 +207,7 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
         interimResults: boolean;
         maxAlternatives: number;
         onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: (() => void) | null;
+        onerror: ((e: { error?: string }) => void) | null;
         onend: (() => void) | null;
         start: () => void;
         stop: () => void;
@@ -194,7 +217,7 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
         interimResults: boolean;
         maxAlternatives: number;
         onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: (() => void) | null;
+        onerror: ((e: { error?: string }) => void) | null;
         onend: (() => void) | null;
         start: () => void;
         stop: () => void;
@@ -208,7 +231,7 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
       return;
     }
 
-    // Stop robot speech so mic listens cleanly
+    // Stop any current speech before opening mic
     speechIdRef.current += 1;
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -216,34 +239,79 @@ export function HeroRobotCanvas({ prefersReducedMotion }: HeroRobotCanvasProps) 
     setIsSpeaking(false);
 
     try {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
       const recognition = new SpeechRecognitionCtor();
       recognition.lang = 'en-IN';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
+      let gotResult = false;
       recognition.onresult = (event) => {
         const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+        gotResult = true;
         setIsListening(false);
         if (transcript) {
           setLiveCaption(`You: "${transcript}"`);
           void handleSendQuestion(transcript);
         }
       };
-      recognition.onerror = () => {
+      recognition.onerror = (ev) => {
         setIsListening(false);
+        // If user stayed silent (no-speech) and conversation is still active, keep listening
+        if (ev?.error === 'no-speech' && conversationActiveRef.current && !isMutedRef.current) {
+          window.setTimeout(() => startListeningRef.current(), 250);
+        }
       };
       recognition.onend = () => {
         setIsListening(false);
+        // If mic ended without a result (e.g. silence timeout) while still in conversation, re-arm mic
+        if (
+          !gotResult &&
+          conversationActiveRef.current &&
+          !isMutedRef.current &&
+          !isSpeakingRef.current
+        ) {
+          window.setTimeout(() => startListeningRef.current(), 300);
+        }
       };
 
       recognitionRef.current = recognition;
       setIsListening(true);
-      setLiveCaption('Listening... Speak your question now');
+      setLiveCaption('Listening... Ask anything about Swarnim Tech');
       recognition.start();
     } catch {
       setIsListening(false);
     }
-  }, [handleSendQuestion, isListening]);
+  }, [handleSendQuestion]);
+
+  startListeningRef.current = startListening;
+
+  const toggleVoiceInput = useCallback(() => {
+    if (isListening || conversationActiveRef.current) {
+      // Clicking while listening pauses listening; chest icon also closes everything
+      conversationActiveRef.current = false;
+      setIsListening(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+      }
+      return;
+    }
+
+    isMutedRef.current = false;
+    setIsMuted(false);
+    conversationActiveRef.current = true;
+    startListening();
+  }, [isListening, startListening]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
